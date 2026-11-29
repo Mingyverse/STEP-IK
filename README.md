@@ -24,9 +24,9 @@ Download the file you need below, or see the [Release Notes](https://github.com/
 
 ## Compare methods
 
-Press **M** outside a recording to open the coin course. Collect all 10 coins using **WASD** or the arrow keys, **Shift** to sprint and the **mouse** to look. Press **I** to compare STEP-IK on and off, **R** to replay, **T** to return to the benchmark, or **Esc** to release the cursor. Click to resume mouse look.
+Press **M** outside a recording to open the woodland coin course. Follow the trail over rolling ground and look inside the lodge to collect all 18 coins. Use **WASD** or the arrow keys to walk, **Shift** to sprint and the **mouse** to look. Press **I** to compare STEP-IK on and off, **R** to replay, **T** to return to the benchmark, or **Esc** to release the cursor. Click to resume mouse look.
 
-![STEP-IK coin course with stair treads and the demo controls](docs/images/coin-course.png)
+![STEP-IK woodland coin course and the demo controls](docs/images/coin-course.png)
 
 The Studio selector and benchmark use the order shown below. Fixed and adaptive STEP-IK are separately selectable.
 

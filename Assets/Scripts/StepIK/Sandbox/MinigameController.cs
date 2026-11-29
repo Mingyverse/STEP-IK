@@ -139,9 +139,9 @@ namespace StepIK.Sandbox
             speed = Mathf.MoveTowards(speed, desiredSpeed, 6f * dt);
             Vector3 previous = body.position;
             Vector3 destination = previous + body.forward * (speed * dt);
-            destination.x = Mathf.Clamp(destination.x, -3.4f, 3.4f);
-            destination.z = Mathf.Clamp(destination.z, -0.5f, 14.5f);
-            destination.y = SandboxTerrain.StairRootHeight(destination.z);
+            destination.x = Mathf.Clamp(destination.x, -12.5f, 12.5f);
+            destination.z = Mathf.Clamp(destination.z, -1f, 37.5f);
+            destination.y = SandboxTerrain.CoinCourseHeight(destination.x, destination.z);
             body.position = destination;
             float distance = new Vector2(destination.x - previous.x, destination.z - previous.z).magnitude;
             if (distance <= 0.00001f)

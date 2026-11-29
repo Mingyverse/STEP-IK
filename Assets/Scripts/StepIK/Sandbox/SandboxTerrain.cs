@@ -16,6 +16,18 @@ namespace StepIK.Sandbox
             return Mathf.SmoothStep(before, after, Mathf.InverseLerp(edge - 0.22f, edge + 0.22f, z));
         }
 
+        public static float CoinTrailX(float z) => 2.15f * Mathf.Sin((z - 3f) * 0.2f);
+
+        public static float CoinCourseHeight(float x, float z)
+        {
+            float hills = 0.73f * Mathf.Sin(z * 0.29f) + 0.28f * Mathf.Sin(x * 0.46f + z * 0.26f);
+            float ground = hills + 0.23f * Noise(x * 0.52f, z * 0.48f, 927);
+            float ridge = 1.35f * Mathf.Exp(-((z - 17f) * (z - 17f)) / 21f);
+            float lodgeMargin = Mathf.Max(Mathf.Abs(x - 5.5f) - 3.4f, Mathf.Abs(z - 26f) - 3.1f);
+            float blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(lodgeMargin / 2.1f));
+            return Mathf.Lerp(0.65f, ground + ridge, blend);
+        }
+
         public static float LegacyHeight(int type, float x, float z)
         {
             if (type != 3) return HeightAt(type, x, z);
