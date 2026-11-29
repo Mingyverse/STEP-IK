@@ -7,6 +7,15 @@ namespace StepIK.Sandbox
     {
         public const float GridX = 0.25f;
 
+        // The locomotion root eases across the riser. Foot IK still sees the actual stepped colliders.
+        public static float StairRootHeight(float z)
+        {
+            float edge = Mathf.Round(z * 2f) * 0.5f;
+            float before = HeightAt(2, 0f, edge - 0.24f);
+            float after = HeightAt(2, 0f, edge + 0.24f);
+            return Mathf.SmoothStep(before, after, Mathf.InverseLerp(edge - 0.22f, edge + 0.22f, z));
+        }
+
         public static float LegacyHeight(int type, float x, float z)
         {
             if (type != 3) return HeightAt(type, x, z);

@@ -94,7 +94,7 @@ namespace StepIK.Sandbox
         private long peakWorkingSet;
         private float nextMemory;
         private int WorldCount => Mathf.Min(Terrains.Length, terrainRoots.Length);
-        private string status = "Preview - results are not recorded", lastExport;
+        private string status = "Preview · Press M for the coin minigame", lastExport;
         private BenchmarkFrame latest;
         public int ActiveCount => activeCount;
         public float WalkSpeed => speedSlider ? sliderSpeed : speeds[speedIndex];
@@ -319,6 +319,12 @@ namespace StepIK.Sandbox
         private void Update()
         {
             if (!actors[0]) return;
+            if (!recording && (!crowdInput || !crowdInput.isFocused) &&
+                Keyboard.current?.mKey.wasPressedThisFrame == true && Application.CanStreamedLevelBeLoaded("Minigame"))
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Minigame");
+                return;
+            }
             if (benchmarkLostFocus)
             {
                 ResetPreview("Recording cancelled because the window lost focus. Keep STEP-IK focused and restart the benchmark.");
@@ -409,7 +415,7 @@ namespace StepIK.Sandbox
                 destination.z = Mathf.Clamp(destination.z, -11f, 35f);
                 if (Physics.Raycast(new Vector3(destination.x, 5f, destination.z), Vector3.down, out var ground, 10f, actor.settings.terrainMask, QueryTriggerInteraction.Ignore))
                 {
-                    destination.y = ground.point.y;
+                    destination.y = terrain == 2 ? SandboxTerrain.StairRootHeight(destination.z) : ground.point.y;
                     body.position = destination;
                     advanced = new Vector2(destination.x - previous.x, destination.z - previous.z).magnitude;
                 }
@@ -450,7 +456,8 @@ namespace StepIK.Sandbox
                 ? RecordedRouteStartZ(terrain) + (clock - warmupSeconds) * WalkSpeed + offset
                 : 1f + Mathf.Repeat(travelDistance, 16f) + offset;
             z = Mathf.Clamp(z, -11f, 35f);
-            float y = useRoughWorlds ? SandboxTerrain.MeshHeight(terrain, x, z) : SandboxTerrain.LegacyHeight(terrain, x, z);
+            float y = terrain == 2 ? SandboxTerrain.StairRootHeight(z) :
+                useRoughWorlds ? SandboxTerrain.MeshHeight(terrain, x, z) : SandboxTerrain.LegacyHeight(terrain, x, z);
             actor.transform.position = new Vector3(x, y, z);
             actor.transform.rotation = Quaternion.identity;
         }

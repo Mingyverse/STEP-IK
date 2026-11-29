@@ -10,8 +10,8 @@ Download the file you need below, or see the [Release Notes](https://github.com/
 
 | File | Use |
 | --- | --- |
-| [STEP-IK-Studio-Windows-x64-v0.7.5.zip](https://github.com/Mingyverse/STEP-IK/releases/download/v0.7.5/STEP-IK-Studio-Windows-x64-v0.7.5.zip) | Play the standalone sandbox on Windows x64. Unity is unnecessary. |
-| [STEP-IK-Unity-API-v0.7.5.unitypackage](https://github.com/Mingyverse/STEP-IK/releases/download/v0.7.5/STEP-IK-Unity-API-v0.7.5.unitypackage) | Import the C# component and humanoid setup menu into a Unity project. |
+| [STEP-IK-Studio-Windows-x64-v0.8.0.zip](https://github.com/Mingyverse/STEP-IK/releases/download/v0.8.0/STEP-IK-Studio-Windows-x64-v0.8.0.zip) | Run the benchmark studio and coin course on Windows x64. |
+| [STEP-IK-Unity-API-v0.8.0.unitypackage](https://github.com/Mingyverse/STEP-IK/releases/download/v0.8.0/STEP-IK-Unity-API-v0.8.0.unitypackage) | Import the C# component and humanoid setup menu into a Unity project. |
 
 ## Run the sandbox
 
@@ -23,6 +23,10 @@ Download the file you need below, or see the [Release Notes](https://github.com/
 6. Enable **Manual Walk** to move one character with camera-relative **WASD** or arrow keys. Tap **Shift** or use the **Sprint** button while moving to sprint. Stopping resets sprint.
 
 ## Compare methods
+
+Press **M** outside a recording to open the coin course. Collect all 10 coins using **WASD** or the arrow keys, **Shift** to sprint and the **mouse** to look. Press **I** to compare STEP-IK on and off, **R** to replay, **T** to return to the benchmark, or **Esc** to release the cursor. Click to resume mouse look.
+
+![STEP-IK coin course with stair treads and the demo controls](docs/images/coin-course.png)
 
 The Studio selector and benchmark use the order shown below. Fixed and adaptive STEP-IK are separately selectable.
 
@@ -39,6 +43,7 @@ The Studio selector and benchmark use the order shown below. Fixed and adaptive 
 - **This method** records the current method and world. **All 7 here** records all methods in the current world.
 - **Benchmark all methods** runs slopes, stairs and uneven ground. **Selected count** runs 21 trials. **50 + 100** runs 42 trials and takes about five minutes.
 - Each trial uses a one-second warm-up and six seconds of capture. Conditions within a terrain and crowd size use the same cast, walk clip, speed and route.
+- In v0.8.0, all methods follow the same eased root height on stairs. Foot probes still sample stepped colliders. Re-run older stair comparisons if you need measurements for the current route.
 - Camera input is locked during recordings. Starting a trial from Free Camera temporarily uses the default zoom in Follow, then restores the free view.
 - Stay in the Studio window during a timed run. Switching windows cancels the run to keep paused time out of the measurements. When you return, start a new run. Files from completed trials remain on disk.
 - The results popup shows combined and terrain-level results. Use **Open results folder** to find the summary and per-trial CSV/JSON exports. On Windows the default parent folder is `%USERPROFILE%\AppData\LocalLow\DefaultCompany\STEP-IK Studio\StepIKBenchmarks`.
@@ -61,7 +66,8 @@ The component is `StepIKController`. Your locomotion code continues to drive the
 2. Import [City People FREE Samples](https://assetstore.unity.com/packages/3d/characters/city-people-free-samples-260446) by Denys Almaral through Unity Package Manager under **My Assets**. Keep its default folder layout. Source downloads contain project code and the scene generator. The Windows build contains the models embedded for playback.
 3. Import TMP Essential Resources if prompted. Enable the Input System in **Project Settings → Player → Active Input Handling** and restart if Unity asks. For URP, ensure a URP asset is assigned in **Graphics** and in any applicable **Quality** override.
 4. Select **Tools → STEP-IK → Build Comparison Sandbox**. Unity creates a scene in `Assets/StepIKGenerated`. Press Play to preview it, or add the generated scene to a Windows build profile and build. To use the release icon, assign `Assets/StepIKBranding/STEP-IK Icon.png` in the Player icon settings.
-5. Use **Tools → STEP-IK → Run Math Checks** for solver, state and measurement checks.
+5. With the generated Studio scene open, choose **Tools → STEP-IK → Build Coin Minigame** to generate `Assets/Scenes/Minigame.unity` and register both scenes for the build.
+6. Use **Tools → STEP-IK → Run Math Checks** for solver, state and measurement checks.
 
 ## Scope and credits
 

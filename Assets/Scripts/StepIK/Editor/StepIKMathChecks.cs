@@ -57,6 +57,9 @@ namespace StepIK.Editor
             Near(Sandbox.SandboxTerrain.HeightAt(1, 0f, 15f), 0f, 0.0001f, "Descending slope"); count++;
             Near(Sandbox.SandboxTerrain.HeightAt(2, 0f, 3.25f), 0.12f, 0.0001f, "First stair tread"); count++;
             Near(Sandbox.SandboxTerrain.HeightAt(2, 0f, 13f), 0f, 0.0001f, "Stair exit"); count++;
+            Near(Sandbox.SandboxTerrain.StairRootHeight(3f), 0.06f, 0.0001f, "Root midway up first riser"); count++;
+            Near(Sandbox.SandboxTerrain.StairRootHeight(3.25f), 0.12f, 0.0001f, "Root settles at tread"); count++;
+            Near(Sandbox.SandboxTerrain.StairRootHeight(10.5f), 0.66f, 0.0001f, "Root midway down first riser"); count++;
             var plane = new FootContact { valid = true, point = Vector3.zero, normal = new Vector3(0f, 1f, -0.2f) };
             Near(TerrainDetector.AnkleHeight(plane, Vector3.zero, new Vector3(0f, -0.1f, 0.25f)), 0.15f, 0.0001f, "Sole height on inclined plane"); count++;
             Near((float)Sandbox.BenchmarkScoring.Score(0, 0, 0, 0, 0, 0, 0), 100f, 0.001f, "Score maximum"); count++;

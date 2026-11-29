@@ -15,7 +15,7 @@ using StepIK.Sandbox;
 namespace StepIK.Editor
 {
     /// <summary>Run explicitly from the Unity menu; never edits a user's existing scene in place.</summary>
-    public static class StepIKSandboxBuilder
+    public static partial class StepIKSandboxBuilder
     {
         private static bool waitingForFonts;
         private static string folder;
