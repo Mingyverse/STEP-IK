@@ -75,7 +75,7 @@ namespace StepIK.Editor
                     float x = positions[index].x, z = positions[index].y;
                     var token = new GameObject($"Coin {index + 1}").transform;
                     token.SetParent(course.transform, false);
-                    token.position = new Vector3(x, SandboxTerrain.CoinCourseHeight(x, z) + 0.56f, z);
+                    token.position = new Vector3(x, SandboxTerrain.CoinCourseRootHeight(x, z) + 0.56f, z);
                     CoinDisc(token, gold, 0.31f, 0.037f);
                     CoinDisc(token, mint, 0.216f, 0.043f);
                     coins[index] = token;
@@ -154,17 +154,26 @@ namespace StepIK.Editor
             var lodge = new GameObject("Open trail lodge").transform;
             lodge.SetParent(parent, false);
             lodge.localPosition = new Vector3(5.5f, 0.65f, 26f);
-            Box("Floor", lodge, new Vector3(0f, -0.10f, 0f), new Vector3(5.9f, 0.20f, 5.6f), wood, false);
+            // Separate the visible deck from the flat grass. Its top is also walkable for the foot probes.
+            Box("Floor", lodge, new Vector3(0f, SandboxTerrain.LodgeDeckTop - 0.65f - 0.10f, 0f),
+                new Vector3(5.9f, 0.20f, 5.6f), wood, true);
             foreach (float x in new[] { -2.7f, 2.7f })
             foreach (float z in new[] { -2.5f, 2.5f })
-                Box("Timber post", lodge, new Vector3(x, 1.9f, z), new Vector3(0.23f, 3.8f, 0.23f), wood, false);
+                ObstacleBox("Timber post", lodge, new Vector3(x, 1.9f, z), new Vector3(0.23f, 3.8f, 0.23f), wood);
             foreach (float side in new[] { -1f, 1f })
             {
                 var panel = Box("Roof slope", lodge, new Vector3(side * 1.59f, 4.32f, 0f),
                     new Vector3(3.52f, 0.19f, 6.2f), roof, false);
                 panel.transform.localRotation = Quaternion.Euler(0f, 0f, -side * 19f);
             }
-            Box("Back bench", lodge, new Vector3(1.5f, 0.26f, 2.45f), new Vector3(1.6f, 0.24f, 0.45f), wood, false);
+            ObstacleBox("Back bench", lodge, new Vector3(1.5f, 0.26f, 2.45f), new Vector3(1.6f, 0.24f, 0.45f), wood);
+        }
+
+        private static GameObject ObstacleBox(string name, Transform parent, Vector3 position, Vector3 scale, Material material)
+        {
+            var prop = Box(name, parent, position, scale, material, true);
+            prop.layer = MinigameController.ObstacleLayer;
+            return prop;
         }
 
         private static void BuildWoodlandProps(Transform parent, Material wood, Material leaves, Material stone)
@@ -176,7 +185,7 @@ namespace StepIK.Editor
                 float x = (i % 2 == 0 ? -1f : 1f) * (7.3f + (float)rng.NextDouble() * 7.8f);
                 if (x > 0f && z > 21f && z < 30f) continue;
                 float y = SandboxTerrain.CoinCourseHeight(x, z), scale = 0.8f + (float)rng.NextDouble() * 0.65f;
-                Box("Pine trunk", parent, new Vector3(x, y + 0.8f * scale, z), new Vector3(0.25f, 1.6f, 0.25f) * scale, wood, false);
+                ObstacleBox("Pine trunk", parent, new Vector3(x, y + 0.8f * scale, z), new Vector3(0.25f, 1.6f, 0.25f) * scale, wood);
                 for (int tier = 0; tier < 3; tier++)
                     SceneryPrimitive(PrimitiveType.Cylinder, "Pine canopy", parent, new Vector3(x, y + (1.55f + tier * 0.48f) * scale, z),
                         new Vector3(2.1f - tier * 0.46f, 0.29f, 2.1f - tier * 0.46f) * scale, leaves);
@@ -184,12 +193,12 @@ namespace StepIK.Editor
                 if (rockX > 0f && z > 20f && z < 32f) continue;
                 float rockY = SandboxTerrain.CoinCourseHeight(rockX, z + 0.6f);
                 SceneryPrimitive(PrimitiveType.Sphere, "Trail boulder", parent, new Vector3(rockX, rockY + 0.13f, z + 0.6f),
-                    new Vector3(1f, 0.48f, 0.64f) * scale, stone);
+                    new Vector3(1f, 0.48f, 0.64f) * scale, stone, solid: true);
             }
         }
 
         private static void SceneryPrimitive(PrimitiveType shape, string label, Transform parent,
-            Vector3 position, Vector3 scale, Material material)
+            Vector3 position, Vector3 scale, Material material, bool solid = false)
         {
             var prop = GameObject.CreatePrimitive(shape);
             prop.name = label;
@@ -198,7 +207,13 @@ namespace StepIK.Editor
             prop.transform.localScale = scale;
             prop.GetComponent<Renderer>().sharedMaterial = material;
             UnityEngine.Object.DestroyImmediate(prop.GetComponent<Collider>());
-            prop.layer = 2;
+            prop.layer = MinigameController.ObstacleLayer;
+            if (solid)
+            {
+                var collider = prop.AddComponent<MeshCollider>();
+                collider.sharedMesh = prop.GetComponent<MeshFilter>().sharedMesh;
+                collider.convex = true;
+            }
         }
 
         private static void RegisterDemoScenes(string studioPath)

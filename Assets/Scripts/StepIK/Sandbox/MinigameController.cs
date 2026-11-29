@@ -8,6 +8,10 @@ namespace StepIK.Sandbox
     [DefaultExecutionOrder(-100)]
     public sealed class MinigameController : MonoBehaviour
     {
+        // Props live off the walkable layer so the foot probes never attach to them.
+        public const int ObstacleLayer = 2;
+        private const float BodyRadius = 0.23f;
+        private const float ObstacleSkin = 0.025f;
         [SerializeField] private Animator player;
         [SerializeField] private CrowdProfile gait;
         [SerializeField] private Camera view;
@@ -138,10 +142,10 @@ namespace StepIK.Sandbox
             }
             speed = Mathf.MoveTowards(speed, desiredSpeed, 6f * dt);
             Vector3 previous = body.position;
-            Vector3 destination = previous + body.forward * (speed * dt);
+            Vector3 destination = SweepMovement(previous, body.forward * (speed * dt));
             destination.x = Mathf.Clamp(destination.x, -12.5f, 12.5f);
             destination.z = Mathf.Clamp(destination.z, -1f, 37.5f);
-            destination.y = SandboxTerrain.CoinCourseHeight(destination.x, destination.z);
+            destination.y = SandboxTerrain.CoinCourseRootHeight(destination.x, destination.z);
             body.position = destination;
             float distance = new Vector2(destination.x - previous.x, destination.z - previous.z).magnitude;
             if (distance <= 0.00001f)
@@ -158,6 +162,31 @@ namespace StepIK.Sandbox
             feet.SetContactWeights(
                 (running ? gait.leftRunStance : gait.leftStance).Evaluate(phase),
                 (running ? gait.rightRunStance : gait.rightStance).Evaluate(phase));
+        }
+
+        internal static Vector3 SweepMovement(Vector3 start, Vector3 remaining)
+        {
+            Vector3 position = start;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float distance = remaining.magnitude;
+                if (distance < 0.0001f) break;
+                Vector3 direction = remaining / distance;
+                if (!Physics.CapsuleCast(position + Vector3.up * 0.28f, position + Vector3.up * 1.35f,
+                    BodyRadius, direction, out RaycastHit hit, distance + ObstacleSkin,
+                    1 << ObstacleLayer, QueryTriggerInteraction.Ignore))
+                {
+                    position += remaining;
+                    break;
+                }
+                float travel = Mathf.Clamp(hit.distance - ObstacleSkin, 0f, distance);
+                position += direction * travel;
+                position.y = SandboxTerrain.CoinCourseRootHeight(position.x, position.z);
+                Vector3 lateralNormal = Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized;
+                if (lateralNormal.sqrMagnitude < 0.5f) break;
+                remaining = Vector3.ProjectOnPlane(direction * (distance - travel), lateralNormal);
+            }
+            return position;
         }
 
         private void CollectCoins()
